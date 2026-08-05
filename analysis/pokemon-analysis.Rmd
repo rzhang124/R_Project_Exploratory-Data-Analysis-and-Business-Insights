@@ -1,0 +1,132 @@
+---
+title: "Pokémon Base Stats Exploration"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: readable
+    self_contained: true
+---
+
+<!--
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+-->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 8,
+  fig.height = 5
+)
+
+input_path <- file.path("..", "data", "pokemon.RData")
+loaded_objects <- load(input_path)
+
+if (!"pokemon_df" %in% loaded_objects) {
+  stop("Expected object 'pokemon_df' was not found in data/pokemon.RData.")
+}
+
+pokemon <- pokemon_df
+```
+
+## Overview
+
+This report is a compact introduction to exploring data in R. It uses a data
+frame of Pokémon characteristics to inspect structure, visualize two numeric
+variables, calculate summary statistics, and demonstrate vector operations.
+
+```{r data-overview}
+dim(pokemon)
+names(pokemon)
+str(pokemon)
+```
+
+The dataset contains `r nrow(pokemon)` observations and `r ncol(pokemon)`
+variables.
+
+## Attack and defense
+
+```{r attack-defense-plot}
+plot(
+  x = pokemon$attack,
+  y = pokemon$defense,
+  pch = 19,
+  col = grDevices::adjustcolor("#2C7FB8", alpha.f = 0.45),
+  xlab = "Base attack",
+  ylab = "Base defense",
+  main = "Pokémon attack vs. defense"
+)
+grid()
+abline(
+  lm(defense ~ attack, data = pokemon),
+  col = "#D95F0E",
+  lwd = 2
+)
+```
+
+The fitted line provides a simple visual summary of the association. It is
+descriptive and should not be interpreted as evidence that one statistic causes
+the other.
+
+## Summary statistics
+
+```{r summary-table}
+stats <- data.frame(
+  statistic = c("Minimum", "Mean", "Median", "Maximum", "Std. deviation"),
+  attack = c(
+    min(pokemon$attack, na.rm = TRUE),
+    mean(pokemon$attack, na.rm = TRUE),
+    median(pokemon$attack, na.rm = TRUE),
+    max(pokemon$attack, na.rm = TRUE),
+    sd(pokemon$attack, na.rm = TRUE)
+  ),
+  defense = c(
+    min(pokemon$defense, na.rm = TRUE),
+    mean(pokemon$defense, na.rm = TRUE),
+    median(pokemon$defense, na.rm = TRUE),
+    max(pokemon$defense, na.rm = TRUE),
+    sd(pokemon$defense, na.rm = TRUE)
+  )
+)
+
+knitr::kable(stats, digits = 2, caption = "Summary of base attack and defense")
+```
+
+## Working with a numeric vector
+
+A single column extracted with `$` is a vector. Standard arithmetic is
+vectorized, so each operation is applied element by element.
+
+```{r vector-operations}
+attack <- pokemon$attack
+
+mean(attack, na.rm = TRUE)
+head(attack + 10)
+head(attack * 2)
+```
+
+## Strongest attackers
+
+```{r strongest-attackers}
+top_attackers <- pokemon[
+  order(pokemon$attack, decreasing = TRUE),
+  c("pokemon", "type_1", "attack", "defense", "speed")
+]
+
+knitr::kable(
+  head(top_attackers, 10),
+  row.names = FALSE,
+  caption = "Ten observations with the highest base attack"
+)
+```
+
+## Reproducibility information
+
+```{r session-info}
+sessionInfo()
+```

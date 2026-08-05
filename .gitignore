@@ -1,0 +1,14 @@
+.DS_Store
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj.user
+analysis/*_cache/
+analysis/*_files/
+docs/*_cache/
+docs/*_files/
+
+# Keep the intentionally versioned input dataset.
+!data/pokemon.RData
+
